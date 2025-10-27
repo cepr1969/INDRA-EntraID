@@ -2,11 +2,11 @@
 How to use Microsoft Entra ID (formerly know as Azure AD) as Identity Provider and/or Auth for Red Hat OpenShift Container Platform (OCP)
 
 Hay que valorar pros y cons de:
-- https://docs.redhat.com/en/documentation/openshift_container_platform/4.19/html/authentication_and_authorization/configuring-identity-providers#configuring-ldap-identity-provider
-- https://docs.redhat.com/en/documentation/openshift_container_platform/4.19/html/authentication_and_authorization/configuring-identity-providers#configuring-oidc-identity-provider, hay que ver qué se hace con los grupos [Using OIDC Group Claims as an alternative to the Group Sync Operator in OpenShift](https://access.redhat.com/articles/7116361):
+- LDAP: https://docs.redhat.com/en/documentation/openshift_container_platform/4.19/html/authentication_and_authorization/configuring-identity-providers#configuring-ldap-identity-provider
+- OpenID: https://docs.redhat.com/en/documentation/openshift_container_platform/4.19/html/authentication_and_authorization/configuring-identity-providers#configuring-oidc-identity-provider, hay que ver qué se hace con los grupos [Using OIDC Group Claims as an alternative to the Group Sync Operator in OpenShift](https://access.redhat.com/articles/7116361):
     - Usar OIDC groups claim
     - Usar Group Sync Operator (not supported by Red Hat)
-- https://docs.redhat.com/en/documentation/openshift_container_platform/4.19/html/authentication_and_authorization/external-auth
+- External auth:https://docs.redhat.com/en/documentation/openshift_container_platform/4.19/html/authentication_and_authorization/external-auth
     - https://issues.redhat.com/browse/OCPSTRAT-306
     - https://issues.redhat.com/browse/OCPSTRAT-1804
     - https://issues.redhat.com/browse/OCPSTRAT-2375
@@ -28,7 +28,7 @@ az account set --subscription $SUBSCRIPTION
 ```
 
 ## LDAP
-Sincroniza los grupos sin tener que hacer nada
+Sincroniza los grupos sin tener que hacer nada.
 
 ## OIDC IdP
 https://github.com/OpenShiftDemos/openshift-ops-workshops/blob/ocp4-prod/workshop/content/ldap-groupsync.adoc
@@ -37,3 +37,4 @@ Para que el "OIDC groups claim" funcione hay que configurarlo en el Entra ID seg
 
 
 ## External Auth
+Está en Tech Preview y solo se puede configurar un IdP.
