@@ -1,0 +1,34 @@
+apiVersion: config.openshift.io/v1
+kind: OAuth
+metadata:
+  name: cluster
+spec:
+  identityProviders:
+  - name: ${oidcidpname} #### This provider name is prefixed to the value of the identity claim to form an identity name. It is also used to build the redirect URL.
+    mappingMethod: claim #### Controls how mappings are established between this provider’s identities and User objects.
+    type: OpenID
+    openID:
+      clientID: ... #### The client ID of a client registered with the OpenID provider. The client must be allowed to redirect to https://oauth-openshift.apps.<cluster_name>.<cluster_domain>/oauth2callback/<idp_provider_name>.
+      clientSecret:
+        name: ${clientSecretname} #### A reference to a secret that contains the client secret of the registered client. The secret must contain a key named clientSecret.
+      ca: #### Optional: Reference to an OpenShift Container Platform config map containing the PEM-encoded certificate authority bundle to use in validating server certificates for the configured URL.
+        name: ca-config-map
+      extraScopes: #### Optional: The list of scopes to request, in addition to the openid scope, during the authorization token request.
+      - email
+      - profile
+      extraAuthorizeParameters: #### Optional: A map of extra parameters to add to the authorization token request.
+        include_granted_scopes: "true"
+      claims: #### The list of claims to use as the identity. The first non-empty claim is used.
+        preferredUsername: #### The list of claims to use as the preferred user name when provisioning a user for this identity. The first non-empty claim is used.
+        - preferred_username
+        - email
+        name: #### The list of claims to use as the display name. The first non-empty claim is used.
+        - nickname
+        - given_name
+        - name
+        email: #### The list of claims to use as the email address. The first non-empty claim is used.
+        - custom_email_claim
+        - email
+        groups: #### The list of claims to use to synchronize groups from the OpenID Connect provider to OpenShift Container Platform upon user login. The first non-empty claim is used.
+        - groups
+      issuer: https://www.idp-issuer.com #### The Issuer Identifier described in the OpenID spec. Must use https without query or fragment component.

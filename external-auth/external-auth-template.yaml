@@ -1,0 +1,34 @@
+apiVersion: config.openshift.io/v1
+kind: Authentication
+metadata:
+# ...
+spec:
+  oidcProviders: #### The OIDC provider configuration. Currently, only one OIDC provider configuration is allowed.
+  - claimMappings:
+      groups:
+        claim: groups #### The name of the claim to construct group names for the cluster identity.
+        prefix: 'oidc-groups-test:'
+      username:
+        claim: email #### The name of the claim to construct usernames for the cluster identity.
+        prefixPolicy: Prefix
+        prefix:
+          prefixString: 'oidc-user-test:'
+    issuer:
+      audiences: #### The list of audiences that this authentication provider issues tokens for.
+      - console-test
+      - oc-cli-test
+      issuerCertificateAuthority:
+        name: keycloak-oidc-ca #### The name of the config map that contains the ca-bundle.crt key. If unset, system trust is used instead.
+      issuerURL: https://keycloak-keycloak.apps.example.com/realms/master #### The URL for the token issuer.
+    name: 'keycloak-oidc-server' #### The name for external OIDC provider.
+    oidcClients:
+    - clientID: oc-cli-test #### The client ID that your provider uses for the OpenShift CLI (oc)
+      componentName: cli
+      componentNamespace: openshift-console
+    - clientID: console-test  #### The client ID that your provider uses for the OpenShift Container Platform web console.
+      clientSecret:
+        name: console-secret #### The name of the secret that stores the secret value for the console client.
+      componentName: console
+      componentNamespace: openshift-console
+  type: OIDC #### Must be set to OIDC to indicate to use an external OIDC identity provider.
+  webhookTokenAuthenticator: null #### Must be set to null when type is set to OIDC.
