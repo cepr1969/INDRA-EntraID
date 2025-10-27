@@ -5,20 +5,25 @@ Para esta parte vamos a utilizar la documentación en [Understanding identity pr
 
 Se pueden seguir los ejemplos de [Configure Microsoft Entra ID as an OIDC identity provider for ARO with cli](https://cloud.redhat.com/experts/idp/azuread-aro-cli/) y [Configure Microsoft Entra authentication for an Azure Red Hat OpenShift cluster](https://learn.microsoft.com/en-us/azure/openshift/configure-azure-ad-cli) o [Configure Microsoft Entra authentication for an Azure Red Hat OpenShift cluster using Azure portal](https://learn.microsoft.com/en-us/azure/openshift/configure-azure-ad-ui)
 
-Para los "Group Claims" tenemos también [Configure ARO to use Microsoft Entra ID Group Claims](https://cloud.redhat.com/experts/idp/group-claims/aro/) con el detalle de lo que hay que hacer en el Entra ID (documentación en [Configure group claims for applications by using Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/how-to-connect-fed-group-claims))
+Para los "Group Claims" tenemos también [Configure ARO to use Microsoft Entra ID Group Claims](https://cloud.redhat.com/experts/idp/group-claims/aro/) con el detalle de lo que hay que hacer en el Entra ID (documentación en [Configure group claims for applications by using Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/how-to-connect-fed-group-claims)).
+
+Revisar [Configuring Microsoft Entra ID to emit group names](https://cloud.redhat.com/experts/idp/entra-id-with-group-names/) para usar los nombres de los grupos
 
 
 ## Steps
 0. Environment variables
 ```bash
-domain=
-oidcidpname=
+domain=cluster-876v2.dynamic.redhatworkshops.io
+oidcidpname=entraid
 appDisplayName=cpiedraf-cloud-auth
+oauthCallbackURL=https://oauth-openshift.apps.${domain}/oauth2callback/${oidcidpname}
 ```
 
-1. Define `oauthCallbackURL`
+1. Login to Azure and OpenShift cluster
 ```bash
-oauthCallbackURL=https://oauth-openshift.apps.${domain}/oauth2callback/${oidcidpname}
+az login --tenant ${TENANT}
+oc login --user ${OPENSHIFT_ADMIN_USERNAME} --password ${OPENSHIFT_ADMIN_PASSWORD}  ${OPENSHIFT_API_URL}
+##oc login --token=${OPENSHIFT_TOKEN} --server=${OPENSHIFT_API_URL}
 ```
 
 2. Create a Microsoft Entra application for authentication
@@ -65,18 +70,17 @@ az ad app update --id $appId --optional-claims @manifest-optional-claims.json
 ```bash
 #
 # User.Read
+# Este permiso se añade con la creación
 #
 az ad app permission add --api 00000003-0000-0000-c000-000000000000 --api-permissions e1fe6dd8-ba31-4d61-89e7-88639da4683d=Scope --id ${appId}
 #
-# Hacen falta más?
-#
 # read email
-az ad app permission add --api 00000003-0000-0000-c000-000000000000 --api-permissions 64a6cdd6-aab1-4aaf-94b8-3cc8405e90d0=Scope --id ${appId}
+az ad app permission add  --id ${appId} --api 00000003-0000-0000-c000-000000000000 --api-permissions 64a6cdd6-aab1-4aaf-94b8-3cc8405e90d0=Scope
+az ad app permission grant --id ${appId} --api 00000003-0000-0000-c000-000000000000
 # read profile
-az ad app permission add --api 00000003-0000-0000-c000-000000000000 --api-permissions 14dad69e-099b-42c9-810b-d002981feec1=Scope --id ${appId}
+az ad app permission add  --id ${appId} --api 00000003-0000-0000-c000-000000000000 --api-permissions 14dad69e-099b-42c9-810b-d002981feec1=Scope
+az ad app permission grant --id ${appId} --api 00000003-0000-0000-c000-000000000000
 #
-
-
 ```
 
 6. Create Secret
@@ -115,11 +119,25 @@ spec:
         email:
         - email
       issuer: https://login.microsoftonline.com/${tenantId}
-      issuer: https://login.microsoftonline.com/${tenantId}/v2.0
 EOF
 ```
+Si hubiese otros `identityProviders` ya definidos hay que añadir este a l lista de los que ya están definidos.
 
 8. Apply
 ```bash
 oc apply -f cluster-oauth.yaml
+```
+
+9. Para usar los grupos de Entra ID hay que añadir al `OAuth`:
+```yaml
+spec:
+  identityProviders:
+    openID:
+      claims:
+        groups:
+        - groups
+```
+y configurar los "Grpups Claims" en Entra ID
+```bash
+az ad app update --id ${appId} --set groupMembershipClaims=ApplicationGroup
 ```

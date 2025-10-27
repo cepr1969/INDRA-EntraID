@@ -1,0 +1,5 @@
+# LDAP
+
+Se puede usar [LDAP authentication with Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/architecture/auth-ldap) que requiere [Microsoft Entra Domain Services](https://learn.microsoft.com/en-us/entra/identity/domain-services/overview) pero tiene la ventaja de que es "transparente" y que sincroniza los grupos OOTB.
+
+Para esta parte vamos a utilizar la documentación en [Understanding identity provider configuration](https://docs.redhat.com/en/documentation/openshift_container_platform/4.19/html/authentication_and_authorization/understanding-identity-provider) y la específica de [Configuring an LDAP identity provider](https://docs.redhat.com/en/documentation/openshift_container_platform/4.19/html/authentication_and_authorization/configuring-identity-providers#configuring-ldap-identity-provider)
