@@ -11,8 +11,8 @@ spec:
       clientID: ... #### The client ID of a client registered with the OpenID provider. The client must be allowed to redirect to https://oauth-openshift.apps.<cluster_name>.<cluster_domain>/oauth2callback/<idp_provider_name>.
       clientSecret:
         name: ${clientSecretname} #### A reference to a secret that contains the client secret of the registered client. The secret must contain a key named clientSecret.
-      ca: #### Optional: Reference to an OpenShift Container Platform config map containing the PEM-encoded certificate authority bundle to use in validating server certificates for the configured URL.
-        name: ca-config-map
+      ca: 
+        name: ${clientCACname} #### Optional: Reference to an OpenShift Container Platform config map containing the PEM-encoded certificate authority bundle to use in validating server certificates for the configured URL.
       extraScopes: #### Optional: The list of scopes to request, in addition to the openid scope, during the authorization token request.
       - email
       - profile
